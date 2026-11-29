@@ -1,6 +1,6 @@
 // Personal Portfolio and Resume Data - Mathesh Nadar
 const resumeData = {
-  "updatedAt": 1795987623903,
+  "updatedAt": 1795987634178,
   "personal": {
     "name": "Mathesh Nadar",
     "title": "AI & DATA SCIENCE ENGINEER",
