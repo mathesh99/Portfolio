@@ -1,6 +1,6 @@
 // Personal Portfolio and Resume Data - Mathesh Nadar
 const resumeData = {
-  "updatedAt": 1795986817225,
+  "updatedAt": 1795987623903,
   "personal": {
     "name": "Mathesh Nadar",
     "title": "AI & DATA SCIENCE ENGINEER",
@@ -338,7 +338,7 @@ const resumeData = {
         "Razorpay",
         "Cloudinary"
       ],
-      "githubLink": "https://github.com/mathesh99/velour-clothing-website",
+      "githubLink": "https://github.com/mathesh99/Clothing-Website",
       "liveLink": "https://he-and-she-clothing.vercel.app/",
       "accentColor": "linear-gradient(135deg, #1f1f1f 0%, #c5a059 100%)"
     },
