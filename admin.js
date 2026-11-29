@@ -1583,14 +1583,34 @@ if (typeof module !== 'undefined' && module.exports) {
       .trim();
   };
 
+  const getDefaultGitHubRepo = () => {
+    const host = window.location.hostname.toLowerCase();
+    if (host.endsWith(".github.io")) {
+      const owner = host.split(".")[0];
+      const firstSeg = window.location.pathname.split("/").filter(Boolean)[0];
+      if (owner && firstSeg && !firstSeg.endsWith(".html")) return `${owner}/${firstSeg}`;
+      if (owner) return `${owner}/${host}`;
+    }
+    return "mathesh99/Portfolio";
+  };
+
+  const getGitHubConfig = () => {
+    const defaultRepo = getDefaultGitHubRepo();
+    const storedRepo = normalizeRepo(localStorage.getItem("githubRepo"));
+    const repo = storedRepo || defaultRepo;
+    const token = normalizeToken(localStorage.getItem("githubToken"));
+    return { repo, token, defaultRepo };
+  };
+
   const githubRepoInput = document.getElementById("github-repo");
   const githubTokenInput = document.getElementById("github-token");
   const githubSyncBtn = document.getElementById("github-sync-btn");
 
   if (githubSyncForm) {
     // Populate stored GitHub configuration on load
-    githubRepoInput.value = normalizeRepo(localStorage.getItem("githubRepo")) || "mathesh99/Resume";
-    githubTokenInput.value = normalizeToken(localStorage.getItem("githubToken")) || "";
+    const cfg = getGitHubConfig();
+    githubRepoInput.value = cfg.repo;
+    githubTokenInput.value = cfg.token || "";
 
     // Save GitHub configuration listener
     githubSyncForm.addEventListener("submit", (e) => {
@@ -1600,7 +1620,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const tokenVal = normalizeToken(githubTokenInput.value);
 
       if (!repoVal || !tokenVal) {
-        alert("Both Repository Path and Token are required! (Example: mathesh99/Resume)");
+        alert(`Both Repository Path and Token are required! (Example: ${getDefaultGitHubRepo()})`);
         return;
       }
 
@@ -1614,10 +1634,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
   if (githubSyncBtn) {
     githubSyncBtn.addEventListener("click", async () => {
-      const rawRepo = localStorage.getItem("githubRepo") || "mathesh99/Resume";
-      const rawToken = localStorage.getItem("githubToken");
-      const repo = normalizeRepo(rawRepo);
-      const token = normalizeToken(rawToken);
+      const { repo, token } = getGitHubConfig();
 
       if (!token) {
         // Switch tab to the GitHub settings view to help the user configure PAT credentials
@@ -1721,7 +1738,7 @@ if (typeof module !== 'undefined' && module.exports) {
           if (!navigator.onLine) {
             errorMsg = "Your device appears offline. Please check your internet connection.";
           } else {
-            errorMsg = "Network request failed to reach api.github.com.\n\nTroubleshooting Checklist:\n1. If you use Brave Browser, disable 'Brave Shields' for this page (it blocks GitHub API calls).\n2. If using uBlock Origin / Adblock, whitelist this page.\n3. Make sure your GitHub token has 'repo' scope (classic PAT) or 'Contents: Read and write' (Fine-grained PAT).\n4. Check if a VPN or proxy is blocking api.github.com.\n5. Confirm repository path is simply 'mathesh99/Resume' without http:// or spaces.";
+            errorMsg = `Network request failed to reach api.github.com.\n\nTroubleshooting Checklist:\n1. If you use Brave Browser, disable 'Brave Shields' for this page (it blocks GitHub API calls).\n2. If using uBlock Origin / Adblock, whitelist this page.\n3. Make sure your GitHub token has 'repo' scope (classic PAT) or 'Contents: Read and write' (Fine-grained PAT).\n4. Check if a VPN or proxy is blocking api.github.com.\n5. Confirm repository path is simply '${getDefaultGitHubRepo()}' without http:// or spaces.`;
           }
         }
         showStatus("GitHub Sync failed: " + errorMsg, "error");
@@ -1735,10 +1752,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
   // Pull latest published configuration from GitHub repository
   const pullLatestFromGitHub = async () => {
-    const rawRepo = localStorage.getItem("githubRepo") || "mathesh99/Resume";
-    const rawToken = localStorage.getItem("githubToken");
-    const repo = normalizeRepo(rawRepo);
-    const token = normalizeToken(rawToken);
+    const { repo, token } = getGitHubConfig();
 
     showStatus("Fetching latest resume-data.js from GitHub...", "info");
 
